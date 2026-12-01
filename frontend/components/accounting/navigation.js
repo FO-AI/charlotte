@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth/auth-context-msal';
 
@@ -8,6 +9,7 @@ export default function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { login, loading, isAuthenticated } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,7 +95,7 @@ export default function Navigation() {
                   </Button>
                 ) : (
                   <Button 
-                    onClick={() => window.location.href = '/dashboard/accounting'}
+                    onClick={() => router.push('/dashboard/accounting')}
                     className="btn-primary w-full"
                     size="sm"
                   >
