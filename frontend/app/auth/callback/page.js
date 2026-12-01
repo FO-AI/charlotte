@@ -47,7 +47,9 @@ export default function AuthCallback() {
             {error || 'Sign-in did not complete. Popups are not required — try again, or allow redirects to login.microsoftonline.com.'}
           </p>
           <button
-            onClick={() => window.location.href = '/'}
+            // Full reload on purpose: resets MSAL state after a failed sign-in.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            onClick={() => window.location.assign('/')}
             className="bg-primary text-primary-foreground px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors"
           >
             Return to Home

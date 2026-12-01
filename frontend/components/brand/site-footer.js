@@ -1,10 +1,12 @@
+import Link from 'next/link';
+
 export default function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
     <footer className="site-footer">
       <div className="site-wrap site-footer-inner">
-        <a href="/" className="site-footer-mark">
+        <Link href="/" className="site-footer-mark">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logos/Finance_and_Operations_Signature_CarolinaBlue_White_rgb_h.png"
@@ -12,7 +14,7 @@ export default function SiteFooter() {
             width="474"
             height="150"
           />
-        </a>
+        </Link>
         <div className="site-footer-copy">
           <p>
             <strong>Charlotte</strong> is an internal AI workspace for
