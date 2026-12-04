@@ -34,14 +34,20 @@ jobs:
          {"name":"frontend","context":"frontend","file":"frontend/Dockerfile",
           "build-args":"NEXT_PUBLIC_API_BASE_URL=http://localhost:8000\nNEXT_PUBLIC_AZURE_AD_CLIENT_ID=00000000-0000-0000-0000-000000000000\nNEXT_PUBLIC_AZURE_AD_TENANT_ID=00000000-0000-0000-0000-000000000000"}]
 
-  # The single required status check.
+  # The single required status check. It runs on pull requests only: a push to
+  # main has nothing to merge, and `publish` waits for the same jobs itself.
+  # Keep always(): without it a failed job skips this one, and a skipped
+  # required check counts as passing.
   verify:
-    if: always()
+    if: ${{ always() && github.event_name == 'pull_request' }}
     needs: [checks]
-    runs-on: ubuntu-latest
+    # A few seconds of shell, billed at a third of the standard rate.
+    runs-on: ubuntu-slim
     timeout-minutes: 5
+    permissions: {}
     steps:
       - name: Summarize required checks
+        shell: bash
         env:
           CHECKS_RESULT: ${{ needs.checks.result }}
         run: |
@@ -63,8 +69,10 @@ jobs:
   # last, once the Azure identity is in place and scripts/publish.sh is implemented;
   # then delete the `vars.ACR_NAME != ''` clause. See docs/CI-CD.md.
   publish:
+    # No always() or !cancelled() here: a failed or skipped job in `needs` must
+    # skip publish. List the same jobs as `verify`.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [checks]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
