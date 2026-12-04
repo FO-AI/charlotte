@@ -12,7 +12,7 @@ document covers only what is specific to Charlotte.
 | --- | --- |
 | `.github/workflows/ci.yml` | **Live.** Runs on every PR and every push to `main`. |
 | `scripts/ci.sh` | **Live.** Backend ruff+pytest; frontend lint (`--max-warnings 0`), Playwright e2e, then build. |
-| `publish` job in `ci.yml` | **Live.** Runs on every push to `main` after `verify`. |
+| `publish` job in `ci.yml` | **Live.** Runs on every push to `main` after `checks`. |
 | `scripts/publish.sh` | **Implemented.** Builds both images in ACR by commit SHA and proves digests. |
 | `.github/workflows/cd.yml` | **Wired, manual only.** `workflow_run` is commented out. |
 | `scripts/cd.sh` | **Implemented.** Promotes both images by digest and health-checks. CD stays manual until task 5. |
@@ -22,7 +22,7 @@ document covers only what is specific to Charlotte.
 
 ```
 PR ──► CI: checks/backend, checks/frontend ──► checks/Build backend, checks/Build frontend ──► verify
-main ─► CI: (same) ──► verify ──► publish (scripts/publish.sh: build in ACR, tag = commit SHA)
+main ─► CI: (same, no verify) ───► publish (scripts/publish.sh: build in ACR, tag = commit SHA)
                                       │
                                       ▼
         CD (workflow_run on green main CI) ──► reusable-azure-cd ──► scripts/cd.sh
@@ -65,7 +65,7 @@ What the checks do today:
 - **Build backend / Build frontend**: Docker builds of each Dockerfile. They never push.
   They run only after both checks pass.
 
-`verify` is the single status check to require. It stays the same when checks are added or
+`verify` is the single status check to require. It runs on pull requests only. It stays the same when checks are added or
 renamed.
 
 ## Configuration inventory
